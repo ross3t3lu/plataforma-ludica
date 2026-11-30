@@ -19,7 +19,8 @@ Plantilla creada y desplegada. Página de inicio "https://plataforma-ludica-abcd
  ## Siguiente paso
 
  Desplegar esta versión y comprobar GET /api/version en el entorno público.
-## Cierre de sesión
+
+ ## Cierre de sesión
 
  Se resolvió el conflicto de fusión pendiente en `POLITICA_IA.md` y se conservó una sola línea de fecha.
  Se registraron en `specs/respuestas-cliente.md` las respuestas comunes, los avatares y las reglas de Misiones e insignias del Anexo A del taller 8.
