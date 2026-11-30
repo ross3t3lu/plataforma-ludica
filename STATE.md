@@ -19,3 +19,4 @@ Plantilla creada y desplegada. Página de inicio "https://plataforma-ludica-abcd
  ## Siguiente paso
 
  Desplegar esta versión y comprobar GET /api/version en el entorno público.
+  Se registraron en `AGENTS.md` las lecciones aprendidas sobre el entorno Python de Windows, la validación completa con Ruff, dependencias de pruebas de aceptación, copias literales, procesos que bloquean SQLite/puertos y la protección de las pruebas.
