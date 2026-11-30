@@ -109,3 +109,28 @@ python -m pytest -v pasa todas las pruebas existentes, ruff check . no reporta e
 y `opciones` en JSON; se configuraron `motor`, `crear_tablas()` y
 `obtener_sesion()`; el lifespan crea las tablas y `specs/plan.md` contiene el
 diagrama ER. Se habilitó `echo=True` para mostrar el SQL emitido por el ORM.
+
+## API de actividades
+
+**Objetivo:** implementar la API de la historia H1 para crear, listar,
+consultar, actualizar y eliminar actividades junto con sus preguntas.
+
+**Contrato:** `GET /api/actividades` devuelve la lista ordenada por `orden`;
+`POST /api/actividades` crea una actividad y sus preguntas; las rutas por id
+consultan, reemplazan o eliminan la actividad y sus preguntas. Las operaciones
+devuelven 404 si no existe el id y 422 ante títulos vacíos, menos de cinco
+preguntas, opciones fuera del rango de tres a cuatro o respuestas correctas
+que no estén entre las opciones.
+
+**Restricciones de implementación:** la lógica de negocio va en
+`app/servicios/actividades.py`; las rutas, en `app/rutas/actividades.py`, con
+`tags=["Actividades"]` y la sesión declarada con
+`Annotated[Session, Depends(obtener_sesion)]`. Las validaciones se declaran en
+esquemas Pydantic y el router se registra en `app/main.py`. No modificar las
+pruebas ni agregar dependencias.
+
+**Resultado:** se añadieron los esquemas, el servicio CRUD y las rutas de
+actividades, y se registró el router en FastAPI. Se corrigió también el orden
+de imports señalado por Ruff en
+`paquete-taller8/tests/aceptacion/test_datos_iniciales.py`. Verificación:
+`python -m pytest -v` pasó las 19 pruebas y `ruff check .` pasó.

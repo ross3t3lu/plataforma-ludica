@@ -27,3 +27,5 @@ Plantilla creada y desplegada. Página de inicio "https://plataforma-ludica-abcd
  Se redactó `specs/spec.md` con seis historias del MVP y se registró el prompt en `prompts/taller-8-actividades.md`.
  Se definieron los modelos SQLModel del MVP, la conexión a la base de datos y el diagrama entidad-relación en `specs/plan.md`.
  Se habilitó `echo=True` en el motor SQL; no fue posible borrar `plataforma.db` ni reiniciar el servidor porque el archivo sigue bloqueado y el puerto 8000 continúa atendiendo solicitudes.
+ Se copiaron a `tests/aceptacion/` `conftest.py` y `test_actividades.py` del paquete del taller 8; `test_datos_iniciales.py` no se copió. Antes de implementar la API, las pruebas de actividades dieron 11 fallos esperados y 1 pasada.
+ Se implementó la API H1 de actividades con esquemas Pydantic, CRUD de actividades y preguntas, y router registrado en FastAPI. La suite completa pasó (19 pruebas) y `ruff check app` pasó; `ruff check .` conserva un error de orden de imports en `paquete-taller8/tests/aceptacion/test_datos_iniciales.py`, fuera del código modificado.

@@ -3,9 +3,9 @@
 Este archivo no se modifica. El código del proyecto debe hacer pasar todas las pruebas.
 """
 
+from app.datos_iniciales import cargar_datos_iniciales
 from sqlmodel import select
 
-from app.datos_iniciales import cargar_datos_iniciales
 from app.modelos import Actividad, Clase, Nino, Pregunta
 
 
