@@ -134,3 +134,22 @@ actividades, y se registró el router en FastAPI. Se corrigió también el orden
 de imports señalado por Ruff en
 `paquete-taller8/tests/aceptacion/test_datos_iniciales.py`. Verificación:
 `python -m pytest -v` pasó las 19 pruebas y `ruff check .` pasó.
+
+## Contenido inicial
+
+**Objetivo:** crear `app/datos_iniciales.py` con
+`cargar_datos_iniciales(sesion)` y ejecutarla desde el lifespan después de
+crear las tablas.
+
+**Contenido aprobado:** tres actividades de Lógica y programación para niños
+de 6 a 10 años: «Algoritmos paso a paso», «Patrones y secuencias» y «Bucles y
+decisiones». Cada una tiene descripción y cinco preguntas con tres opciones y
+una respuesta correcta. La clase de ejemplo tiene un código de seis caracteres
+y tres niños ficticios identificados con alias de animales y avatares permitidos.
+
+**Restricciones:** cargar los datos solo si no existe ninguna clase, para evitar
+duplicados; no modificar pruebas ni agregar dependencias.
+
+**Resultado:** la carga inicial crea la clase, los tres niños, las actividades
+y sus preguntas. `python -m pytest -v` pasó las 21 pruebas y `ruff check .`
+pasó.
