@@ -37,6 +37,11 @@ Plataforma web lúdica de cursos para niños. Curso: Ciencias. Mecánica: Estrel
 - No suba archivos `.env` ni contraseñas al repositorio.
 - No hacer commit ni push: los hace el desarrollador.
 ## Lecciones aprendidas
-Registre aquí cada error importante y la regla para evitar repetirlo.
+- **Alias de Python en Windows:** `python` puede apuntar a Microsoft Store y `ruff` no estar en el PATH global. Primero usar las herramientas del entorno del repositorio (`.venv\Scripts\python.exe` y `.venv\Scripts\ruff.exe`) antes de considerar instalar nada.
+- **Ruff parcial no equivale a Ruff completo:** `ruff check app` pasó, pero `ruff check .` encontró imports desordenados en `paquete-taller8/tests/aceptacion/test_datos_iniciales.py`. Ejecutar el comando completo al validar y corregir el orden de imports, sin debilitar ni borrar pruebas.
+- **Prueba copiada con dependencia de producción ausente:** `tests/aceptacion/test_datos_iniciales.py` no se podía recolectar hasta crear `app.datos_iniciales`. Después de incorporar una prueba de aceptación, correr la suite completa y resolver el módulo o comportamiento que falte antes de dar el trabajo por terminado.
+- **Copiar archivos de prueba:** recrear el archivo manualmente con un parche produjo diferencias respecto al original. Para copiarlo, usar una copia literal y verificar origen y destino (por ejemplo, con SHA-256); no alterar sus aserciones.
+- **SQLite o puerto ocupados:** `plataforma.db` y el puerto 8000 estuvieron bloqueados por procesos activos. Antes de reemplazar la base o reiniciar el servidor, identificar y detener de forma segura el proceso que los mantiene abiertos; no borrar archivos bloqueados ni iniciar otro servidor a ciegas.
+- **Pruebas como contrato:** no cambiar ni eliminar pruebas para hacerlas pasar. Si una tarea autoriza explícitamente copiar una prueba o ajustar solo su estilo, limitar el cambio a eso y conservar intacto su comportamiento.
 ## Convenciones
 - Al iniciar cada sesión, leer STATE.md.

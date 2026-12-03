@@ -19,3 +19,15 @@ Plantilla creada y desplegada. Página de inicio "https://plataforma-ludica-abcd
  ## Siguiente paso
 
  Desplegar esta versión y comprobar GET /api/version en el entorno público.
+## Cierre de sesión
+
+ Se resolvió el conflicto de fusión pendiente en `POLITICA_IA.md` y se conservó una sola línea de fecha.
+ Se registraron en `specs/respuestas-cliente.md` las respuestas comunes, los avatares y las reglas de Misiones e insignias del Anexo A del taller 8.
+ Se redactó `specs/spec.md` con seis historias del MVP y se registró el prompt en `prompts/taller-8-actividades.md`.
+ Se definieron los modelos SQLModel del MVP, la conexión a la base de datos y el diagrama entidad-relación en `specs/plan.md`.
+ Se habilitó `echo=True` en el motor SQL; no fue posible borrar `plataforma.db` ni reiniciar el servidor porque el archivo sigue bloqueado y el puerto 8000 continúa atendiendo solicitudes.
+ Se copiaron a `tests/aceptacion/` `conftest.py` y `test_actividades.py` del paquete del taller 8; `test_datos_iniciales.py` no se copió. Antes de implementar la API, las pruebas de actividades dieron 11 fallos esperados y 1 pasada.
+ Se implementó la API H1 de actividades con esquemas Pydantic, CRUD de actividades y preguntas, y router registrado en FastAPI. La suite pasó (19 pruebas) y `ruff check .` pasó luego de corregir el orden de imports en la prueba de datos iniciales del paquete del taller 8.
+ Se copió `paquete-taller8/tests/aceptacion/test_datos_iniciales.py` a `tests/aceptacion/test_datos_iniciales.py` y se verificó la copia exacta; inicialmente no se recolectaba porque faltaba `app.datos_iniciales`, bloqueo resuelto al implementar la carga inicial.
+ Se creó `app/datos_iniciales.py` con contenido ficticio de Lógica y programación y se conectó al lifespan después de crear las tablas. La carga solo se ejecuta cuando no hay clases. La suite completa pasó (21 pruebas) y `ruff check .` pasó.
+ Se registraron en `AGENTS.md` las lecciones aprendidas sobre el entorno Python de Windows, la validación completa con Ruff, dependencias de pruebas de aceptación, copias literales, procesos que bloquean SQLite/puertos y la protección de las pruebas.
