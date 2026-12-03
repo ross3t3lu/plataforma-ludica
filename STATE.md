@@ -28,6 +28,7 @@ Plantilla creada y desplegada. Página de inicio "https://plataforma-ludica-abcd
  Queda pendiente configurar una base PostgreSQL en Render. No se creó una base de datos de pago sin confirmación.
  Tras acordar la publicación segura, se protegieron POST/PUT/DELETE de actividades con `ADMIN_API_KEY` y se retiró `respuesta_correcta` de todas las respuestas públicas. Se añadieron pruebas de acceso, exposición de respuestas y fallo seguro sin clave configurada. La suite pasa (13 pruebas) y Ruff pasa.
  Antes de publicar en Render, configurar `ADMIN_API_KEY` y una base PostgreSQL persistente en `DATABASE_URL`; la primera variable no está incluida en el repositorio y no se debe compartir en GitHub.
+ CI detectó que las pruebas de seguridad dependían de tablas presentes en la base local. Se cambió el fixture para usar `TestClient` con lifespan y se confirmó la suite sobre una base SQLite limpia: 13 pruebas pasan y Ruff pasa.
 
  Se resolvió el conflicto de fusión pendiente en `POLITICA_IA.md` y se conservó una sola línea de fecha.
  Se registraron en `specs/respuestas-cliente.md` las respuestas comunes, los avatares y las reglas de Misiones e insignias del Anexo A del taller 8.

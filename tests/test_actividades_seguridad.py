@@ -1,8 +1,10 @@
+from collections.abc import Iterator
+
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
 
-cliente = TestClient(app)
 CLAVE_PRUEBA = "clave-segura-para-pruebas"
 ACTIVIDAD = {
     "titulo": "Actividad de prueba",
@@ -19,7 +21,13 @@ ACTIVIDAD = {
 }
 
 
-def test_lectura_publica_no_expone_respuestas_correctas() -> None:
+@pytest.fixture
+def cliente() -> Iterator[TestClient]:
+    with TestClient(app) as cliente_prueba:
+        yield cliente_prueba
+
+
+def test_lectura_publica_no_expone_respuestas_correctas(cliente: TestClient) -> None:
     respuesta = cliente.get("/api/actividades")
 
     assert respuesta.status_code == 200
@@ -31,7 +39,9 @@ def test_lectura_publica_no_expone_respuestas_correctas() -> None:
     )
 
 
-def test_escritura_falla_si_no_hay_clave_configurada(monkeypatch) -> None:
+def test_escritura_falla_si_no_hay_clave_configurada(
+    cliente: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.delenv("ADMIN_API_KEY", raising=False)
 
     respuesta = cliente.post("/api/actividades", json=ACTIVIDAD)
@@ -39,7 +49,9 @@ def test_escritura_falla_si_no_hay_clave_configurada(monkeypatch) -> None:
     assert respuesta.status_code == 503
 
 
-def test_escrituras_requieren_clave_y_no_devuelven_respuestas(monkeypatch) -> None:
+def test_escrituras_requieren_clave_y_no_devuelven_respuestas(
+    cliente: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setenv("ADMIN_API_KEY", CLAVE_PRUEBA)
 
     sin_clave = cliente.post("/api/actividades", json=ACTIVIDAD)
