@@ -4,8 +4,7 @@
 Instrucciones para agentes OpenCode en este repositorio. Léalo antes de cambiar código.
 
 ## Proyecto
-Plataforma web lúdica de cursos para niños con FastAPI. Roles: docente y niño; el niño entra con código de clase y avatar, sin correo. Los datos del proyecto viven en `app/proyecto.py`.
-Plataforma web lúdica de cursos para niños. Curso: Ciencias. Mecánica: Estrellas. Roles: docente y niño. El niño entra con código de clase y avatar, sin correo.
+Plataforma web lúdica de cursos para niños con FastAPI. Curso: Lógica y programación; mecánica: Misiones e insignias. Roles: docente y niño; el niño entra con código de clase y avatar, sin correo. Los datos del proyecto viven en `app/proyecto.py`.
 
 ## Stack y estructura
 - Python >=3.11, FastAPI, Jinja2 y SQLModel.

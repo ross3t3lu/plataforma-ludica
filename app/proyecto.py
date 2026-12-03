@@ -5,7 +5,7 @@ la API y el script entregar.py los leen de este archivo.
 """
 
 APRENDIZ = "Luisa Fernanda Rossete"
-CURSO = "Lógica yprogramación"
+CURSO = "Lógica y programación"
 MECANICA = "Misiones e insignias"
 
 # Dirección pública de la aplicación desplegada.

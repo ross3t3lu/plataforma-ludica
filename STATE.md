@@ -20,6 +20,14 @@ Plantilla creada y desplegada. Página de inicio "https://plataforma-ludica-abcd
 
  Desplegar esta versión y comprobar GET /api/version en el entorno público.
 ## Cierre de sesión
+ Se corrigió el nombre del curso en `app/proyecto.py` y se alineó la descripción contradictoria de `AGENTS.md`.
+ Se desactivó el registro SQL detallado para no volcar datos de la aplicación a los logs.
+ Se añadió el adaptador Psycopg 3 y la normalización de URLs PostgreSQL; Render ahora solicita `DATABASE_URL`, que debe configurarse con una base PostgreSQL persistente.
+ Se actualizó el enlace público del README para que coincida con `app/proyecto.py`.
+ Se agregaron pruebas de normalización de URL. La suite pasa (10 pruebas) y Ruff pasa.
+ Queda pendiente configurar una base PostgreSQL en Render. No se creó una base de datos de pago sin confirmación.
+ Tras acordar la publicación segura, se protegieron POST/PUT/DELETE de actividades con `ADMIN_API_KEY` y se retiró `respuesta_correcta` de todas las respuestas públicas. Se añadieron pruebas de acceso, exposición de respuestas y fallo seguro sin clave configurada. La suite pasa (13 pruebas) y Ruff pasa.
+ Antes de publicar en Render, configurar `ADMIN_API_KEY` y una base PostgreSQL persistente en `DATABASE_URL`; la primera variable no está incluida en el repositorio y no se debe compartir en GitHub.
 
  Se resolvió el conflicto de fusión pendiente en `POLITICA_IA.md` y se conservó una sola línea de fecha.
  Se registraron en `specs/respuestas-cliente.md` las respuestas comunes, los avatares y las reglas de Misiones e insignias del Anexo A del taller 8.
@@ -31,3 +39,4 @@ Plantilla creada y desplegada. Página de inicio "https://plataforma-ludica-abcd
  Se copió `paquete-taller8/tests/aceptacion/test_datos_iniciales.py` a `tests/aceptacion/test_datos_iniciales.py` y se verificó la copia exacta; inicialmente no se recolectaba porque faltaba `app.datos_iniciales`, bloqueo resuelto al implementar la carga inicial.
  Se creó `app/datos_iniciales.py` con contenido ficticio de Lógica y programación y se conectó al lifespan después de crear las tablas. La carga solo se ejecuta cuando no hay clases. La suite completa pasó (21 pruebas) y `ruff check .` pasó.
  Se registraron en `AGENTS.md` las lecciones aprendidas sobre el entorno Python de Windows, la validación completa con Ruff, dependencias de pruebas de aceptación, copias literales, procesos que bloquean SQLite/puertos y la protección de las pruebas.
+ En una revisión anterior de `main` faltaban los modelos SQLModel, la conexión a la base, la API de actividades y la carga inicial; se recrearon y se verificaron con pruebas de CRUD, validación 422, eliminación de preguntas e idempotencia. En ese momento Render aún no exponía `/api/actividades` y la rama local estaba divergida de GitHub.
