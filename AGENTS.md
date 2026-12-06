@@ -42,5 +42,6 @@ Plataforma web lúdica de cursos para niños con FastAPI. Curso: Lógica y progr
 - **Copiar archivos de prueba:** recrear el archivo manualmente con un parche produjo diferencias respecto al original. Para copiarlo, usar una copia literal y verificar origen y destino (por ejemplo, con SHA-256); no alterar sus aserciones.
 - **SQLite o puerto ocupados:** `plataforma.db` y el puerto 8000 estuvieron bloqueados por procesos activos. Antes de reemplazar la base o reiniciar el servidor, identificar y detener de forma segura el proceso que los mantiene abiertos; no borrar archivos bloqueados ni iniciar otro servidor a ciegas.
 - **Pruebas como contrato:** no cambiar ni eliminar pruebas para hacerlas pasar. Si una tarea autoriza explícitamente copiar una prueba o ajustar solo su estilo, limitar el cambio a eso y conservar intacto su comportamiento.
+- **Taller 9 — sesiones independientes y reporte docente:** las cookies separan a niño y docente. Probar el flujo en una ventana normal y una privada permite verificar sin interferencias; las rutas de reporte deben recibir `DocenteDep`/`docente_actual`, no depender de la sesión de niño. El filtro debe ser insensible a mayúsculas y el API conserva segundos, dejando la conversión a minutos para la plantilla.
 ## Convenciones
 - Al iniciar cada sesión, leer STATE.md.
