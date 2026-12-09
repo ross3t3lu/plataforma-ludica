@@ -1,9 +1,12 @@
 """Carga el contenido inicial ficticio del curso."""
 
+import os
+
 from sqlmodel import Session, select
 
 from app import proyecto
-from app.modelos import Actividad, Clase, Mision, Nino, Pregunta
+from app.modelos import Actividad, Clase, Docente, Mision, Nino, Pregunta
+from app.servicios.docentes import crear_docente
 
 ACTIVIDADES_INICIALES = [
     (
@@ -101,6 +104,14 @@ ACTIVIDADES_INICIALES = [
         ],
     ),
 ]
+
+
+def cargar_docente_inicial(sesion: Session) -> None:
+    """Crea el docente inicial solo si se configuró la contraseña y no hay docentes."""
+    contrasena = os.getenv("DOCENTE_CONTRASENA")
+    if not contrasena or sesion.exec(select(Docente.id)).first() is not None:
+        return
+    crear_docente(sesion, "docente", contrasena)
 
 
 def cargar_datos_iniciales(sesion: Session) -> None:

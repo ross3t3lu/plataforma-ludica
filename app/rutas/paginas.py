@@ -13,6 +13,7 @@ from app import proyecto
 from app.modelos import Mision, Nino
 from app.rutas.dependencias import SesionDep
 from app.servicios import actividades as servicio_actividades
+from app.servicios import docentes as servicio_docentes
 from app.servicios import mecanica as servicio_mecanica
 from app.servicios import ninos as servicio_ninos
 
@@ -88,6 +89,36 @@ def confirmar_ingreso(
         raise HTTPException(status_code=404, detail="Niño o clase no encontrados.")
     request.session["nino_id"] = nino.id
     return RedirectResponse(url="/juego", status_code=303)
+
+
+@router.get("/docente/ingreso", response_class=HTMLResponse)
+def formulario_ingreso_docente(request: Request):
+    return plantillas.TemplateResponse(
+        request,
+        "docente_ingreso.html",
+        {"aviso": None},
+    )
+
+
+@router.post("/docente/ingreso")
+def confirmar_ingreso_docente(
+    request: Request,
+    sesion: SesionDep,
+    usuario: Annotated[str, Form()],
+    contrasena: Annotated[str, Form()],
+):
+    docente = servicio_docentes.autenticar(sesion, usuario, contrasena)
+    if docente is None:
+        return plantillas.TemplateResponse(
+            request,
+            "docente_ingreso.html",
+            {"aviso": "Usuario o contraseña incorrectos."},
+        )
+    if docente.id is None:
+        raise RuntimeError("El docente autenticado no tiene identificador.")
+    request.session.clear()
+    request.session["docente_id"] = docente.id
+    return RedirectResponse(url="/docente/reporte", status_code=303)
 
 
 def _nino_de_pagina(request: Request, sesion: Session) -> Nino | None:
