@@ -1,20 +1,28 @@
 {% extends "base.html" %}
 
-{% block titulo %}Actividad{% endblock %}
+{% block titulo %}{{ actividad.titulo }}{% endblock %}
 
 {% block contenido %}
-<main class="contenedor juego-contenedor" data-juego data-actividad-id="{{ actividad_id }}" data-alias="{{ alias }}">
-  <a class="enlace-volver" href="/juego">← Volver a mis actividades</a>
-  <h1 id="titulo-actividad">Cargando actividad…</h1>
-  <p id="descripcion-actividad" class="subtitulo"></p>
-  <section class="tarjeta panel-pregunta" aria-live="polite">
-    <p id="progreso-pregunta" class="progreso-pregunta"></p>
-    <h2 id="enunciado-pregunta"></h2>
-    <div id="opciones-pregunta" class="opciones-pregunta"></div>
-    <p id="retroalimentacion" class="retroalimentacion" role="status"></p>
-    <div id="acciones-juego"></div>
+<main class="contenedor" id="juego" data-actividad-id="{{ actividad.id }}">
+  <header>
+    <p class="subtitulo">Jugando como {{ nino.alias }}</p>
+    <h1>{{ actividad.titulo }}</h1>
+    <p class="subtitulo">{{ actividad.descripcion }}</p>
+  </header>
+
+  <section class="tarjeta" aria-live="polite">
+    <p id="progreso-preguntas"></p>
+    <h2 id="enunciado-pregunta">Cargando actividad...</h2>
+    <div id="opciones-pregunta" class="opciones-juego"></div>
+    <p id="retroalimentacion" role="status"></p>
+    <p id="error-juego" class="aviso" role="alert" hidden></p>
+    <div id="resultado-juego" hidden>
+      <h2 id="resumen-resultado"></h2>
+      <a class="boton boton-principal" href="/juego">Volver a las actividades</a>
+    </div>
   </section>
-  <p id="error-juego" class="error-juego" role="alert" hidden></p>
+
+  <p class="pie"><a href="/juego">Volver a las actividades</a></p>
 </main>
 <script src="/static/juego.js" defer></script>
 {% endblock %}

@@ -1,114 +1,116 @@
-const pantallaJuego = document.querySelector("[data-juego]");
+const contenedorJuego = document.querySelector("#juego");
 
-if (pantallaJuego) {
-  const actividadId = Number(pantallaJuego.dataset.actividadId);
-  const alias = pantallaJuego.dataset.alias || "jugador";
-  const titulo = document.getElementById("titulo-actividad");
-  const descripcion = document.getElementById("descripcion-actividad");
-  const progreso = document.getElementById("progreso-pregunta");
-  const enunciado = document.getElementById("enunciado-pregunta");
-  const opciones = document.getElementById("opciones-pregunta");
-  const retroalimentacion = document.getElementById("retroalimentacion");
-  const acciones = document.getElementById("acciones-juego");
-  const errorJuego = document.getElementById("error-juego");
+if (contenedorJuego) {
+  const actividadId = Number(contenedorJuego.dataset.actividadId);
+  const elementoProgreso = document.querySelector("#progreso-preguntas");
+  const elementoEnunciado = document.querySelector("#enunciado-pregunta");
+  const elementoOpciones = document.querySelector("#opciones-pregunta");
+  const elementoRetroalimentacion = document.querySelector("#retroalimentacion");
+  const elementoError = document.querySelector("#error-juego");
+  const elementoResultado = document.querySelector("#resultado-juego");
+  const elementoResumen = document.querySelector("#resumen-resultado");
 
   let preguntas = [];
   let indicePregunta = 0;
   let aciertos = 0;
-  let inicioJuego = 0;
-  let respondida = false;
+  let inicio;
 
-  async function solicitar(url, opcionesSolicitud) {
-    const respuesta = await fetch(url, opcionesSolicitud);
+  async function solicitar(url, opciones = {}) {
+    const respuesta = await fetch(url, {
+      credentials: "same-origin",
+      ...opciones,
+      headers: {
+        "Content-Type": "application/json",
+        ...opciones.headers,
+      },
+    });
+    const datos = await respuesta.json();
     if (!respuesta.ok) {
-      throw new Error(`La solicitud falló (${respuesta.status}).`);
+      throw new Error(datos.detail || "Ocurrió un error al comunicarse con el juego.");
     }
-    return respuesta.json();
+    return datos;
   }
 
-  function mostrarError(error) {
-    errorJuego.textContent = `No se pudo completar el juego. ${error.message}`;
-    errorJuego.hidden = false;
+  function mostrarError(mensaje) {
+    elementoError.textContent = mensaje;
+    elementoError.hidden = false;
+  }
+
+  function deshabilitarOpciones(deshabilitadas) {
+    elementoOpciones.querySelectorAll("button").forEach((boton) => {
+      boton.disabled = deshabilitadas;
+    });
   }
 
   function mostrarPregunta() {
     const pregunta = preguntas[indicePregunta];
-    respondida = false;
-    progreso.textContent = `Pregunta ${indicePregunta + 1} de ${preguntas.length}`;
-    enunciado.textContent = pregunta.enunciado;
-    retroalimentacion.textContent = "";
-    acciones.replaceChildren();
-    opciones.replaceChildren();
+    elementoProgreso.textContent =
+      `Pregunta ${indicePregunta + 1} de ${preguntas.length}`;
+    elementoEnunciado.textContent = pregunta.enunciado;
+    elementoRetroalimentacion.textContent = "";
+    elementoOpciones.replaceChildren();
 
-    for (const opcion of pregunta.opciones) {
+    pregunta.opciones.forEach((opcion) => {
       const boton = document.createElement("button");
-      boton.type = "button";
       boton.className = "boton";
+      boton.type = "button";
       boton.textContent = opcion;
-      boton.addEventListener("click", () => responder(pregunta.id, opcion));
-      opciones.append(boton);
-    }
+      boton.addEventListener("click", () => responder(pregunta, opcion));
+      elementoOpciones.append(boton);
+    });
   }
 
-  async function responder(preguntaId, respuesta) {
-    if (respondida) return;
-
-    const botones = opciones.querySelectorAll("button");
-    botones.forEach((boton) => {
-      boton.disabled = true;
-    });
-
+  async function responder(pregunta, respuesta) {
+    deshabilitarOpciones(true);
+    elementoError.hidden = true;
     try {
       const resultado = await solicitar(
         `/api/actividades/${actividadId}/respuestas`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ pregunta_id: preguntaId, respuesta }),
+          body: JSON.stringify({
+            pregunta_id: pregunta.id,
+            respuesta,
+          }),
         },
       );
-      respondida = true;
       if (resultado.correcta) {
         aciertos += 1;
-        retroalimentacion.textContent = "¡Muy bien!";
+        elementoRetroalimentacion.textContent = "¡Muy bien!";
       } else {
-        retroalimentacion.textContent =
+        elementoRetroalimentacion.textContent =
           `La respuesta correcta es: ${resultado.respuesta_correcta}`;
       }
 
-      const botonSiguiente = document.createElement("button");
-      botonSiguiente.type = "button";
-      botonSiguiente.className = "boton boton-principal";
-      botonSiguiente.textContent =
-        indicePregunta === preguntas.length - 1
-          ? "Terminar actividad"
-          : "Siguiente pregunta";
-      botonSiguiente.addEventListener("click", () => {
-        if (indicePregunta === preguntas.length - 1) {
-          finalizar();
-        } else {
-          indicePregunta += 1;
-          mostrarPregunta();
-        }
-      });
-      acciones.replaceChildren(botonSiguiente);
+      const continuar = document.createElement("button");
+      continuar.className = "boton boton-principal";
+      continuar.type = "button";
+      continuar.textContent =
+        indicePregunta === preguntas.length - 1 ? "Ver resultado" : "Siguiente";
+      continuar.addEventListener("click", avanzar);
+      elementoOpciones.replaceChildren(continuar);
     } catch (error) {
-      botones.forEach((boton) => {
-        boton.disabled = false;
-      });
-      mostrarError(error);
+      mostrarError(`No se pudo revisar la respuesta: ${error.message}`);
+      deshabilitarOpciones(false);
     }
   }
 
-  async function finalizar() {
-    const boton = acciones.querySelector("button");
-    if (boton) boton.disabled = true;
+  async function avanzar() {
+    if (indicePregunta < preguntas.length - 1) {
+      indicePregunta += 1;
+      mostrarPregunta();
+      return;
+    }
+    await guardarIntento();
+  }
 
+  async function guardarIntento() {
+    elementoOpciones.replaceChildren();
+    elementoRetroalimentacion.textContent = "Guardando tu resultado...";
+    const duracionSegundos = Math.floor((performance.now() - inicio) / 1000);
     try {
-      const duracionSegundos = Math.floor((performance.now() - inicioJuego) / 1000);
-      const intento = await solicitar("/api/intentos", {
+      await solicitar("/api/intentos", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           actividad_id: actividadId,
           aciertos,
@@ -116,28 +118,37 @@ if (pantallaJuego) {
           duracion_segundos: duracionSegundos,
         }),
       });
-      progreso.textContent = "Actividad completada";
-      enunciado.textContent =
-        `¡Buen trabajo, ${alias}! Lograste ${intento.aciertos} de ${intento.total} aciertos.`;
-      opciones.replaceChildren();
-      retroalimentacion.textContent = `Tu resultado: ${intento.porcentaje}%.`;
-      acciones.replaceChildren();
+      elementoEnunciado.textContent = "¡Actividad terminada!";
+      elementoResumen.textContent =
+        `Lograste ${aciertos} de ${preguntas.length} aciertos.`;
+      elementoResultado.hidden = false;
+      elementoRetroalimentacion.textContent = "";
     } catch (error) {
-      if (boton) boton.disabled = false;
-      mostrarError(error);
+      mostrarError(`No se pudo guardar el intento: ${error.message}`);
+      elementoRetroalimentacion.textContent = "";
+      const reintentar = document.createElement("button");
+      reintentar.className = "boton boton-principal";
+      reintentar.type = "button";
+      reintentar.textContent = "Guardar resultado";
+      reintentar.addEventListener("click", guardarIntento);
+      elementoOpciones.append(reintentar);
     }
   }
 
-  solicitar(`/api/actividades/${actividadId}/jugar`)
-    .then((actividad) => {
-      titulo.textContent = actividad.titulo;
-      descripcion.textContent = actividad.descripcion;
+  async function iniciar() {
+    try {
+      const actividad = await solicitar(`/api/actividades/${actividadId}/jugar`);
       preguntas = actividad.preguntas;
-      inicioJuego = performance.now();
       if (preguntas.length === 0) {
-        throw new Error("La actividad no tiene preguntas.");
+        throw new Error("Esta actividad todavía no tiene preguntas.");
       }
+      inicio = performance.now();
       mostrarPregunta();
-    })
-    .catch(mostrarError);
+    } catch (error) {
+      mostrarError(`No se pudo cargar la actividad: ${error.message}`);
+      elementoEnunciado.textContent = "No se pudo iniciar el juego.";
+    }
+  }
+
+  iniciar();
 }

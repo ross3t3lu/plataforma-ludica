@@ -1,11 +1,9 @@
-"""Rutas de la API para jugar y registrar intentos."""
+"""Endpoints de juego del niño."""
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
-from sqlmodel import Session
+from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.db import obtener_sesion
 from app.esquemas.juego import (
     ActividadJuego,
     IntentoEntrada,
@@ -15,24 +13,27 @@ from app.esquemas.juego import (
     RespuestaResultado,
 )
 from app.modelos import Nino
-from app.rutas.dependencias import nino_actual
+from app.rutas.dependencias import SesionDep, nino_actual
 from app.servicios import juego as servicio_juego
 
-router = APIRouter(tags=["Juego"])
+router = APIRouter(prefix="/api", tags=["Juego"])
+NinoActual = Annotated[Nino, Depends(nino_actual)]
 
 
 @router.get(
-    "/api/actividades/{actividad_id}/jugar",
+    "/actividades/{actividad_id}/jugar",
     response_model=ActividadJuego,
 )
-def jugar_actividad(
+def cargar_actividad(
     actividad_id: int,
-    sesion: Annotated[Session, Depends(obtener_sesion)],
-    _: Annotated[Nino, Depends(nino_actual)],
+    sesion: SesionDep,
+    nino: NinoActual,
 ) -> ActividadJuego:
     actividad = servicio_juego.obtener_actividad(sesion, actividad_id)
     if actividad is None:
         raise HTTPException(status_code=404, detail="Actividad no encontrada.")
+    if actividad.id is None:
+        raise RuntimeError("La actividad recuperada no tiene identificador.")
     return ActividadJuego(
         id=actividad.id,
         titulo=actividad.titulo,
@@ -44,51 +45,58 @@ def jugar_actividad(
                 opciones=pregunta.opciones,
             )
             for pregunta in actividad.preguntas
+            if pregunta.id is not None
         ],
     )
 
 
 @router.post(
-    "/api/actividades/{actividad_id}/respuestas",
+    "/actividades/{actividad_id}/respuestas",
     response_model=RespuestaResultado,
 )
-def responder_pregunta(
+def revisar_respuesta(
     actividad_id: int,
     datos: RespuestaEntrada,
-    sesion: Annotated[Session, Depends(obtener_sesion)],
-    _: Annotated[Nino, Depends(nino_actual)],
+    sesion: SesionDep,
+    nino: NinoActual,
 ) -> RespuestaResultado:
     pregunta = servicio_juego.obtener_pregunta(
         sesion, actividad_id, datos.pregunta_id
     )
     if pregunta is None:
         raise HTTPException(status_code=404, detail="Pregunta no encontrada.")
+    correcta = datos.respuesta == pregunta.respuesta_correcta
     return RespuestaResultado(
-        correcta=datos.respuesta == pregunta.respuesta_correcta,
+        correcta=correcta,
         respuesta_correcta=pregunta.respuesta_correcta,
     )
 
 
 @router.post(
-    "/api/intentos",
+    "/intentos",
     response_model=IntentoResultado,
-    status_code=201,
+    status_code=status.HTTP_201_CREATED,
 )
-def crear_intento(
+def guardar_intento(
     datos: IntentoEntrada,
-    sesion: Annotated[Session, Depends(obtener_sesion)],
-    nino: Annotated[Nino, Depends(nino_actual)],
+    sesion: SesionDep,
+    nino: NinoActual,
 ) -> IntentoResultado:
-    if servicio_juego.obtener_actividad(sesion, datos.actividad_id) is None:
+    actividad = servicio_juego.obtener_actividad(sesion, datos.actividad_id)
+    if actividad is None:
         raise HTTPException(status_code=404, detail="Actividad no encontrada.")
+    if nino.id is None:
+        raise RuntimeError("El niño de la sesión no tiene identificador.")
+
     intento = servicio_juego.registrar_intento(sesion, nino, datos)
+    if intento.id is None:
+        raise RuntimeError("El intento guardado no tiene identificador.")
     return IntentoResultado(
         id=intento.id,
-        actividad_id=intento.actividad_id,
-        aciertos=intento.aciertos,
-        total=intento.total,
-        porcentaje=servicio_juego.calcular_porcentaje(
-            intento.aciertos, intento.total
-        ),
+        actividad_id=datos.actividad_id,
+        aciertos=datos.aciertos,
+        total=datos.total,
+        porcentaje=servicio_juego.calcular_porcentaje(datos.aciertos, datos.total),
         fecha=intento.fecha,
     )
+

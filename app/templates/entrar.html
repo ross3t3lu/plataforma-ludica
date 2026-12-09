@@ -1,42 +1,26 @@
 {% extends "base.html" %}
 
-{% block titulo %}Entrar a la plataforma{% endblock %}
+{% block titulo %}Entrar a la clase{% endblock %}
 
 {% block contenido %}
-<main class="contenedor entrada-contenedor">
-  <div class="logo" aria-hidden="true">🎒</div>
-  <h1>¡Vamos a jugar!</h1>
-  <p class="subtitulo">Escribe el código de tu clase para entrar.</p>
+<main class="contenedor">
+  <header>
+    <div class="logo" aria-hidden="true">★</div>
+    <h1>¡Vamos a jugar!</h1>
+    <p class="subtitulo">Escribe el código de tu clase para empezar.</p>
+  </header>
 
-  <form id="formulario-entrada" class="tarjeta formulario-entrada">
-    <label for="codigo-clase">Código de clase</label>
-    <div class="fila-codigo">
-      <input id="codigo-clase" name="codigo" type="text" minlength="6" maxlength="6"
-        autocomplete="off" autocapitalize="characters" required>
-      <button id="buscar-clase" class="boton boton-principal" type="button">Buscar</button>
-    </div>
-
-    <p id="estado-entrada" class="estado-entrada" role="status" aria-live="polite"></p>
-
-    <div id="opciones-entrada" hidden>
-      <label for="nino-id">Elige tu nombre</label>
-      <select id="nino-id" name="nino_id" required></select>
-
-      <fieldset class="selector-avatares">
-        <legend>Elige tu avatar</legend>
-        <div class="opciones-avatares">
-          <label><input type="radio" name="avatar" value="colibri" checked><span aria-hidden="true">🐦</span><span>Colibrí</span></label>
-          <label><input type="radio" name="avatar" value="tortuga"><span aria-hidden="true">🐢</span><span>Tortuga</span></label>
-          <label><input type="radio" name="avatar" value="delfin"><span aria-hidden="true">🐬</span><span>Delfín</span></label>
-          <label><input type="radio" name="avatar" value="jaguar"><span aria-hidden="true">🐆</span><span>Jaguar</span></label>
-          <label><input type="radio" name="avatar" value="buho"><span aria-hidden="true">🦉</span><span>Búho</span></label>
-          <label><input type="radio" name="avatar" value="rana"><span aria-hidden="true">🐸</span><span>Rana</span></label>
-        </div>
-      </fieldset>
-
-      <button id="entrar" class="boton boton-principal" type="submit">Entrar</button>
-    </div>
-  </form>
+  <section class="tarjeta">
+    {% if aviso %}
+    <p class="aviso" role="alert">{{ aviso }}</p>
+    {% endif %}
+    <form class="formulario" action="/entrar" method="post">
+      <label class="campo" for="codigo">
+        Código de clase
+        <input id="codigo" name="codigo" type="text" required autocomplete="off">
+      </label>
+      <button class="boton boton-principal" type="submit">Continuar</button>
+    </form>
+  </section>
 </main>
-<script src="/static/entrada.js" defer></script>
 {% endblock %}

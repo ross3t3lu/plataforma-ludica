@@ -14,7 +14,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from app import proyecto
 from app.datos_iniciales import cargar_datos_iniciales
 from app.db import crear_tablas, motor
-from app.rutas import actividades, api, entrada_nino, juego, paginas
+from app.rutas import actividades, api, juego, ninos, paginas
 
 CARPETA_APP = Path(__file__).resolve().parent
 
@@ -36,12 +36,11 @@ app = FastAPI(
 
 app.add_middleware(
     SessionMiddleware,
-    secret_key=os.getenv("SESSION_SECRET") or secrets.token_urlsafe(32),
-    same_site="lax",
+    secret_key=os.getenv("SECRET_KEY") or secrets.token_urlsafe(32),
 )
 app.mount("/static", StaticFiles(directory=CARPETA_APP / "static"), name="static")
 app.include_router(paginas.router)
 app.include_router(api.router)
 app.include_router(actividades.router)
-app.include_router(entrada_nino.router)
+app.include_router(ninos.router)
 app.include_router(juego.router)
