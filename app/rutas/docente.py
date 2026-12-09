@@ -1,10 +1,11 @@
-"""Endpoints de ingreso y salida del docente."""
+"""Endpoints de ingreso, salida y reporte del docente."""
 
 from fastapi import APIRouter, HTTPException, Request, Response
 
-from app.esquemas.docentes import DocenteRespuesta, IngresoDocente
-from app.rutas.dependencias import SesionDep
+from app.esquemas.docentes import DocenteRespuesta, FilaReporte, IngresoDocente
+from app.rutas.dependencias import DocenteDep, SesionDep
 from app.servicios import docentes as servicio_docentes
+from app.servicios import reporte as servicio_reporte
 
 router = APIRouter(tags=["Docente"])
 
@@ -31,3 +32,12 @@ def salir_docente(request: Request) -> Response:
     request.session.pop("docente_id", None)
     return Response(status_code=204)
 
+
+@router.get("/api/reporte", response_model=list[FilaReporte])
+def obtener_reporte(
+    sesion: SesionDep,
+    docente: DocenteDep,
+    alias: str | None = None,
+) -> list[dict]:
+    """Progreso de cada niño: intentos, actividades completadas y segundos de juego."""
+    return servicio_reporte.reporte_progreso(sesion, alias)
