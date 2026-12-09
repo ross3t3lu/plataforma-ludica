@@ -1,11 +1,14 @@
 from collections.abc import Iterator
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlmodel import Session
 
+from app.db import motor
 from app.main import app
+from app.servicios.docentes import crear_docente
 
-CLAVE_PRUEBA = "clave-segura-para-pruebas"
 ACTIVIDAD = {
     "titulo": "Actividad de prueba",
     "descripcion": "Contenido ficticio",
@@ -39,48 +42,47 @@ def test_lectura_publica_no_expone_respuestas_correctas(cliente: TestClient) -> 
     )
 
 
-def test_escritura_falla_si_no_hay_clave_configurada(
-    cliente: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.delenv("ADMIN_API_KEY", raising=False)
-
+def test_escritura_sin_ingreso_docente_responde_401(cliente: TestClient) -> None:
     respuesta = cliente.post("/api/actividades", json=ACTIVIDAD)
 
-    assert respuesta.status_code == 503
+    assert respuesta.status_code == 401
 
 
-def test_escrituras_requieren_clave_y_no_devuelven_respuestas(
-    cliente: TestClient, monkeypatch: pytest.MonkeyPatch
+def test_docente_autenticado_ve_respuestas_y_el_publico_no(
+    cliente: TestClient,
 ) -> None:
-    monkeypatch.setenv("ADMIN_API_KEY", CLAVE_PRUEBA)
+    usuario = f"docente-{uuid4().hex}"
+    contrasena = "clave-de-prueba"
+    with Session(motor) as sesion:
+        crear_docente(sesion, usuario, contrasena)
 
-    sin_clave = cliente.post("/api/actividades", json=ACTIVIDAD)
-    assert sin_clave.status_code == 401
-
-    headers = {"Authorization": f"Bearer {CLAVE_PRUEBA}"}
-    creada = cliente.post("/api/actividades", json=ACTIVIDAD, headers=headers)
-    assert creada.status_code == 201
-    assert all(
-        "respuesta_correcta" not in pregunta for pregunta in creada.json()["preguntas"]
+    ingreso = cliente.post(
+        "/api/docente/ingreso",
+        json={"usuario": usuario, "contrasena": contrasena},
     )
+    assert ingreso.status_code == 200
+
+    creada = cliente.post("/api/actividades", json=ACTIVIDAD)
+    assert creada.status_code == 201
+    assert all(pregunta["respuesta_correcta"] == "uno" for pregunta in creada.json()["preguntas"])
 
     actividad_id = creada.json()["id"]
     actualizada = cliente.put(
         f"/api/actividades/{actividad_id}",
         json=ACTIVIDAD,
-        headers=headers,
     )
     assert actualizada.status_code == 200
     assert all(
-        "respuesta_correcta" not in pregunta
+        pregunta["respuesta_correcta"] == "uno"
         for pregunta in actualizada.json()["preguntas"]
     )
 
-    sin_clave = cliente.put(f"/api/actividades/{actividad_id}", json=ACTIVIDAD)
-    assert sin_clave.status_code == 401
+    lectura_publica = cliente.get(f"/api/actividades/{actividad_id}")
+    assert lectura_publica.status_code == 200
+    assert all(
+        "respuesta_correcta" not in pregunta
+        for pregunta in lectura_publica.json()["preguntas"]
+    )
 
-    sin_clave = cliente.delete(f"/api/actividades/{actividad_id}")
-    assert sin_clave.status_code == 401
-
-    eliminada = cliente.delete(f"/api/actividades/{actividad_id}", headers=headers)
+    eliminada = cliente.delete(f"/api/actividades/{actividad_id}")
     assert eliminada.status_code == 204

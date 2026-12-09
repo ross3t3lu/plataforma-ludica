@@ -47,3 +47,11 @@ class ActividadRespuesta(BaseModel):
     descripcion: str
     orden: int
     preguntas: list[PreguntaRespuesta]
+
+
+class PreguntaRespuestaDocente(PreguntaRespuesta):
+    respuesta_correcta: str
+
+
+class ActividadRespuestaDocente(ActividadRespuesta):
+    preguntas: list[PreguntaRespuestaDocente]

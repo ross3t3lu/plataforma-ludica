@@ -26,6 +26,12 @@ class Nino(SQLModel, table=True):
     intentos: list["Intento"] = Relationship(back_populates="nino")
 
 
+class Docente(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    usuario: str = Field(unique=True, index=True)
+    hash_contrasena: str
+
+
 class Mision(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     nombre: str
