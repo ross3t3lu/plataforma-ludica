@@ -129,6 +129,21 @@ def _docente_de_pagina(request: Request, sesion: Session) -> Docente | None:
     return sesion.get(Docente, docente_id)
 
 
+def _resumen_mecanica(sesion: Session, nino_id: int) -> list[str]:
+    """Convierte el progreso de Misiones e insignias en texto legible para el docente."""
+    resumen = []
+    for mision in servicio_mecanica.progreso(sesion, nino_id)["misiones"]:
+        texto = f"{mision['nombre']}: {mision['completadas']} de {mision['total']} actividades"
+        if mision["insignia"]:
+            texto += " ★ insignia"
+        resumen.append(texto)
+    return resumen
+
+
+def _filas_con_mecanica(sesion: Session, filas: list[dict]) -> list[dict]:
+    return [{**fila, "mecanica": _resumen_mecanica(sesion, fila["nino_id"])} for fila in filas]
+
+
 @router.get("/docente/reporte", response_class=HTMLResponse)
 def reporte_docente(
     request: Request,
@@ -143,7 +158,10 @@ def reporte_docente(
         "reporte.html",
         {
             "docente": docente,
-            "filas": servicio_reporte.reporte_progreso(sesion, alias),
+            "filas": _filas_con_mecanica(
+                sesion, servicio_reporte.reporte_progreso(sesion, alias)
+            ),
+            "mecanica": proyecto.MECANICA,
             "alias": alias or "",
         },
     )

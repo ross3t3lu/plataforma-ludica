@@ -139,3 +139,4 @@ h1 {
 .tabla-reporte th, .tabla-reporte td { padding: 10px 8px; border-bottom: 1px solid #e6e0f0; }
 .tabla-reporte th { color: var(--morado); font-size: 0.9rem; }
 .tabla-reporte td:nth-child(n + 3) { text-align: center; }
+.tabla-reporte td.celda-mecanica { text-align: left; font-size: 0.9rem; }

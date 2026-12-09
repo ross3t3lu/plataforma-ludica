@@ -248,3 +248,36 @@ README.md tiene las ocho secciones, no contiene contraseñas ni claves reales, y
 ```
 
 **Resultado:** README.md quedó con las ocho secciones y sin contraseñas ni claves. VERSION se cambió a 1.0.0 y se actualizaron STATE.md y las lecciones de AGENTS.md. La suite de pruebas y Ruff siguieron en verde.
+
+## Extra 1. La mecánica en el reporte del docente
+
+**Objetivo:** agregar a /docente/reporte una columna con el estado de Misiones e insignias de cada niño, tomado de progreso(sesion, nino_id).
+
+**Herramienta y modelo:** Claude Code (Claude Opus 5.5).
+
+**Prompt:**
+
+```
+## Rol
+Actúa como desarrollador web con experiencia en FastAPI, SQLModel y Jinja2.
+
+## Objetivo
+Agregar a la página /docente/reporte una columna con el estado de la mecánica de cada niño, tomado de progreso(sesion, nino_id) de app/servicios/mecanica.py.
+
+## Contexto
+Lee AGENTS.md, specs/respuestas-cliente.md, specs/contrato-mecanica.md, app/servicios/mecanica.py, app/servicios/reporte.py, app/rutas/paginas.py y app/templates/reporte.html.
+
+## Restricciones
+- GET /api/reporte no cambia: la columna se agrega solo en la página.
+- La columna muestra un resumen legible para el docente, no el JSON de progreso.
+- Escribe primero la prueba en tests/test_reporte_mecanica.py: con un niño que tiene un intento, la página del reporte muestra el valor de su mecánica. La prueba define sus propias fixtures con una base de datos en memoria, con el mismo método de tests/aceptacion/conftest.py, sin mover ni modificar ese archivo.
+- No modifiques las pruebas existentes ni agregues dependencias.
+
+## Formato de salida
+Antes de escribir código, muestra el plan con las rutas completas de los archivos y espera mi aprobación.
+
+## Criterio de éxito
+python -m pytest -v pasa todas las pruebas y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
+```
+
+**Resultado:** primero se escribió tests/test_reporte_mecanica.py, que falló como se esperaba (1 fallo, 1 prueba pasada). Luego se agregó la columna en app/rutas/paginas.py y app/templates/reporte.html, con un resumen como «Lógica y programación: 3 de 3 actividades ★ insignia». GET /api/reporte no cambió. La suite completa (78 pruebas) y Ruff pasaron en el primer intento.
