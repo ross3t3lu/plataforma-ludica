@@ -24,6 +24,9 @@
       <a class="boton" href="/docente/reporte">Ver todos</a>
       {% endif %}
     </form>
+    <p>
+      <a class="boton" href="/docente/reporte.csv{% if alias %}?alias={{ alias|urlencode }}{% endif %}">Descargar CSV</a>
+    </p>
 
     {% if filas %}
     <div class="tabla-contenedor">
