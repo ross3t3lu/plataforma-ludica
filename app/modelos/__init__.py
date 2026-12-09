@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import JSON, Column, DateTime
+from sqlalchemy import JSON, Column, DateTime, UniqueConstraint
 from sqlmodel import Field, Relationship, SQLModel
 
 from app.servicios.fechas import ahora_colombia
@@ -26,11 +26,28 @@ class Nino(SQLModel, table=True):
     intentos: list["Intento"] = Relationship(back_populates="nino")
 
 
+class Mision(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    nombre: str
+    historia: str = Field(default="")
+
+
+class InsigniaGanada(SQLModel, table=True):
+    __table_args__ = (
+        UniqueConstraint("nino_id", "mision_id", name="uq_insignia_nino_mision"),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    nino_id: int = Field(foreign_key="nino.id")
+    mision_id: int = Field(foreign_key="mision.id")
+
+
 class Actividad(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     titulo: str
     descripcion: str = Field(default="")
     orden: int
+    mision_id: int | None = Field(default=None, foreign_key="mision.id")
 
     preguntas: list["Pregunta"] = Relationship(back_populates="actividad")
     intentos: list["Intento"] = Relationship(back_populates="actividad")

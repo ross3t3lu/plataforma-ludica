@@ -7,12 +7,13 @@ from urllib.parse import quote
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from app import proyecto
-from app.modelos import Nino
+from app.modelos import Mision, Nino
 from app.rutas.dependencias import SesionDep
 from app.servicios import actividades as servicio_actividades
+from app.servicios import mecanica as servicio_mecanica
 from app.servicios import ninos as servicio_ninos
 
 CARPETA_APP = Path(__file__).resolve().parent.parent
@@ -101,10 +102,41 @@ def pagina_juego(request: Request, sesion: SesionDep):
     nino = _nino_de_pagina(request, sesion)
     if nino is None:
         return RedirectResponse(url="/entrar", status_code=303)
+    if nino.id is None:
+        raise RuntimeError("El niño de la sesión no tiene identificador.")
+
+    actividades = servicio_actividades.listar_actividades(sesion)
+    estado = servicio_mecanica.progreso(sesion, nino.id)
+    misiones_modelo = {
+        mision.id: mision
+        for mision in sesion.exec(select(Mision).order_by(Mision.id)).all()
+    }
+    misiones = []
+    for datos in estado["misiones"]:
+        mision = misiones_modelo[datos["id"]]
+        misiones.append(
+            {
+                **datos,
+                "historia": mision.historia,
+                "actividades": [
+                    actividad
+                    for actividad in actividades
+                    if actividad.mision_id == mision.id
+                ],
+            }
+        )
+    otras_actividades = [
+        actividad for actividad in actividades if actividad.mision_id is None
+    ]
+
     return plantillas.TemplateResponse(
         request,
         "juego.html",
-        {"nino": nino, "actividades": servicio_actividades.listar_actividades(sesion)},
+        {
+            "nino": nino,
+            "misiones": misiones,
+            "otras_actividades": otras_actividades,
+        },
     )
 
 

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block titulo %}Actividades de {{ nino.alias }}{% endblock %}
+{% block titulo %}Misiones de {{ nino.alias }}{% endblock %}
 
 {% block contenido %}
 <main class="contenedor">
@@ -16,14 +16,43 @@
     </form>
   </header>
 
-  <section class="tarjeta" aria-label="Actividades">
+  <section class="lista-misiones" aria-label="Misiones">
+    {% for mision in misiones %}
+    <article class="tarjeta tarjeta-mision">
+      <h2>{{ mision.nombre }}</h2>
+      <p>{{ mision.historia }}</p>
+      <p class="progreso-mision">
+        Progreso: {{ mision.completadas }} de {{ mision.total }} actividades
+      </p>
+      {% if mision.insignia %}
+      <p class="insignia" aria-label="Insignia ganada">★ Insignia ganada</p>
+      {% else %}
+      <p class="insignia-pendiente">Completa todas las actividades con al menos 60 % para ganar tu insignia.</p>
+      {% endif %}
+      <ul class="lista-actividades">
+        {% for actividad in mision.actividades %}
+        <li>
+          <a class="boton boton-principal" href="/juego/{{ actividad.id }}">
+            {{ actividad.titulo }}
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </article>
+    {% endfor %}
+  </section>
+
+  {% if otras_actividades %}
+  <section class="tarjeta tarjeta-otras">
+    <h2>Otras actividades</h2>
     <ul class="lista-actividades">
-      {% for actividad in actividades %}
+      {% for actividad in otras_actividades %}
       <li>
-        <a class="boton boton-principal" href="/juego/{{ actividad.id }}">{{ actividad.titulo }}</a>
+        <a class="boton" href="/juego/{{ actividad.id }}">{{ actividad.titulo }}</a>
       </li>
       {% endfor %}
     </ul>
   </section>
+  {% endif %}
 </main>
 {% endblock %}

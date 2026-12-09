@@ -1,4 +1,4 @@
-"""Endpoints de juego del niño."""
+"""Endpoints de juego y progreso del niño."""
 
 from typing import Annotated
 
@@ -15,6 +15,7 @@ from app.esquemas.juego import (
 from app.modelos import Nino
 from app.rutas.dependencias import SesionDep, nino_actual
 from app.servicios import juego as servicio_juego
+from app.servicios import mecanica as servicio_mecanica
 
 router = APIRouter(prefix="/api", tags=["Juego"])
 NinoActual = Annotated[Nino, Depends(nino_actual)]
@@ -89,6 +90,7 @@ def guardar_intento(
         raise RuntimeError("El niño de la sesión no tiene identificador.")
 
     intento = servicio_juego.registrar_intento(sesion, nino, datos)
+    servicio_mecanica.al_registrar_intento(sesion, nino.id)
     if intento.id is None:
         raise RuntimeError("El intento guardado no tiene identificador.")
     return IntentoResultado(
@@ -100,3 +102,12 @@ def guardar_intento(
         fecha=intento.fecha,
     )
 
+
+@router.get("/progreso")
+def obtener_progreso(
+    sesion: SesionDep,
+    nino: NinoActual,
+) -> dict[str, list[dict[str, int | str | bool]]]:
+    if nino.id is None:
+        raise RuntimeError("El niño de la sesión no tiene identificador.")
+    return servicio_mecanica.progreso(sesion, nino.id)

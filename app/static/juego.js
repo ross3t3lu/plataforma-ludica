@@ -13,6 +13,7 @@ if (contenedorJuego) {
   let preguntas = [];
   let indicePregunta = 0;
   let aciertos = 0;
+  let insigniasIniciales = new Set();
   let inicio;
 
   async function solicitar(url, opciones = {}) {
@@ -123,6 +124,22 @@ if (contenedorJuego) {
         `Lograste ${aciertos} de ${preguntas.length} aciertos.`;
       elementoResultado.hidden = false;
       elementoRetroalimentacion.textContent = "";
+
+      try {
+        const estado = await solicitar("/api/progreso");
+        const nuevasInsignias = estado.misiones.filter(
+          (mision) => mision.insignia && !insigniasIniciales.has(mision.id),
+        );
+        if (nuevasInsignias.length > 0) {
+          const nombres = nuevasInsignias.map((mision) => mision.nombre).join(", ");
+          elementoRetroalimentacion.textContent =
+            `¡Insignia ganada! ${nombres} ★`;
+        }
+      } catch (error) {
+        mostrarError(
+          `Tu intento se guardó, pero no se pudo consultar el progreso: ${error.message}`,
+        );
+      }
     } catch (error) {
       mostrarError(`No se pudo guardar el intento: ${error.message}`);
       elementoRetroalimentacion.textContent = "";
@@ -137,8 +154,16 @@ if (contenedorJuego) {
 
   async function iniciar() {
     try {
-      const actividad = await solicitar(`/api/actividades/${actividadId}/jugar`);
+      const [actividad, estado] = await Promise.all([
+        solicitar(`/api/actividades/${actividadId}/jugar`),
+        solicitar("/api/progreso"),
+      ]);
       preguntas = actividad.preguntas;
+      insigniasIniciales = new Set(
+        estado.misiones
+          .filter((mision) => mision.insignia)
+          .map((mision) => mision.id),
+      );
       if (preguntas.length === 0) {
         throw new Error("Esta actividad todavía no tiene preguntas.");
       }
