@@ -35,6 +35,7 @@
             <th scope="col">Intentos</th>
             <th scope="col">Actividades completadas</th>
             <th scope="col">Tiempo de juego (min)</th>
+            <th scope="col">{{ mecanica }}</th>
           </tr>
         </thead>
         <tbody>
@@ -48,6 +49,13 @@
             <td>{{ fila.intentos }}</td>
             <td>{{ fila.actividades_completadas }}</td>
             <td>{{ "%.1f"|format(fila.tiempo_juego_segundos / 60) }}</td>
+            <td class="celda-mecanica">
+              {% for linea in fila.mecanica %}
+              <div>{{ linea }}</div>
+              {% else %}
+              <div>Sin misiones</div>
+              {% endfor %}
+            </td>
           </tr>
           {% endfor %}
         </tbody>
