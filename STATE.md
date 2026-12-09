@@ -6,7 +6,7 @@ Estado del proyecto. Léalo al iniciar cada sesión de trabajo y actualícelo al
 
 MVP completo, versión 1.0.0 (`app/proyecto.py`). Están implementadas las seis historias: gestión de actividades protegida para el docente (H1), contenido inicial con la clase `LOGICA` y una misión (H2), entrada del niño con sesión firmada (H3), pantalla de juego con revisión en el servidor e intentos en hora de Colombia (H4), Misiones e insignias con 60 % por actividad (H5) y reporte de progreso del docente con filtro por alias (H6). README reescrito para la versión 1.0. Verificación local: `python -m pytest -v` pasa 76 pruebas y `ruff check .` pasa.
 
-Todo el trabajo del taller 9 quedó en la rama local `taller-9/docente` (con `main` fusionada, sin commit). Falta que la desarrolladora haga commit, push, pull requests, despliegue en Render, recorrido de aceptación H1 a H6 y la etiqueta `v1.0`. Dirección pública: https://plataforma-ludica-akfk.onrender.com
+El trabajo del taller 9 se separó en cinco ramas encadenadas, una por actividad, cada una con sus pruebas en verde: `taller-9/juego`, `taller-9/mecanica`, `taller-9/docente`, `taller-9/reporte` y `taller-9/version-1`. Sus pull requests se fusionan en ese orden. Falta verificar cada despliegue en Render, hacer el recorrido de aceptación H1 a H6 y crear la etiqueta `v1.0`. Dirección pública: https://plataforma-ludica-akfk.onrender.com
 
 ## Decisiones
 
@@ -21,11 +21,11 @@ Todo el trabajo del taller 9 quedó en la rama local `taller-9/docente` (con `ma
 | 2026-12-03 | Regla de la mecánica aislada en `app/servicios/mecanica.py` con `al_registrar_intento` y `progreso` | La regla se prueba y se modifica sin afectar el resto del sistema |
 | 2026-12-09 | Contraseña del docente como hash PBKDF2-SHA256 (600 000 iteraciones, sal de 16 bytes) leída de `DOCENTE_CONTRASENA` | Si la base se filtra no quedan contraseñas expuestas y ningún secreto va en el código |
 | 2026-12-09 | Reporte en `app/servicios/reporte.py`; la API conserva segundos y la plantilla muestra minutos | Separar la consulta de la presentación y cumplir el contrato de `test_reporte.py` |
-| 2026-12-09 | Consolidar el trabajo en `taller-9/docente` y abandonar el merge de `taller-9/juego` | La rama de juego nació antes de la entrada del niño; la de docente ya contenía entrada, juego, mecánica y docente |
+| 2026-12-09 | Separar el trabajo consolidado en cinco ramas encadenadas, una por actividad | Cumplir un pull request por actividad con pruebas en verde en cada incremento |
 
 ## Siguiente paso
 
-1. Commit y push de `taller-9/docente`, pull request con CI en verde y fusión en `main`.
+1. Fusionar en orden los pull requests de juego, mecánica, docente, reporte y versión 1.0, cada uno con el CI en verde.
 2. Configurar `DOCENTE_CONTRASENA` en Render y verificar el despliegue.
 3. Recorrido de aceptación H1 a H6 en Render y etiqueta `v1.0`.
 4. Opcional: extra 1 (mecánica en el reporte) o extra 2 (reporte en CSV).
