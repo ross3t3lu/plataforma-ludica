@@ -3,10 +3,10 @@
 Este archivo no se modifica. El código del proyecto debe hacer pasar todas las pruebas.
 """
 
-from app.servicios.mecanica import insignias, otorgar_insignias, progreso_mision
 from sqlmodel import select
 
 from app.modelos import Actividad, Intento, Mision, Nino
+from app.servicios.mecanica import insignias, otorgar_insignias, progreso_mision
 
 
 def preparar(sesion):

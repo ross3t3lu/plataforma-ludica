@@ -20,6 +20,7 @@ Plantilla creada y desplegada. Página de inicio "https://plataforma-ludica-abcd
 
  Desplegar esta versión y comprobar GET /api/version en el entorno público.
 ## Cierre de sesión
+ Se implementó el ingreso por `/entrar`, la selección de clase, niño y avatar, y el juego con APIs protegidas por sesión, retroalimentación por respuesta y registro de intentos con hora de Colombia. La suite completa pasa (28 pruebas) con las fixtures en `tests/aceptacion/conftest.py`.
  Se corrigió el nombre del curso en `app/proyecto.py` y se alineó la descripción contradictoria de `AGENTS.md`.
  Se desactivó el registro SQL detallado para no volcar datos de la aplicación a los logs.
  Se añadió el adaptador Psycopg 3 y la normalización de URLs PostgreSQL; Render ahora solicita `DATABASE_URL`, que debe configurarse con una base PostgreSQL persistente.

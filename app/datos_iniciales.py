@@ -2,7 +2,8 @@
 
 from sqlmodel import Session, select
 
-from app.modelos import Actividad, Clase, Nino, Pregunta
+from app import proyecto
+from app.modelos import Actividad, Clase, Mision, Nino, Pregunta
 
 ACTIVIDADES_INICIALES = [
     (
@@ -105,10 +106,38 @@ ACTIVIDADES_INICIALES = [
 def cargar_datos_iniciales(sesion: Session) -> None:
     """Carga una clase, tres niños y tres actividades si aún no hay clases."""
     if sesion.exec(select(Clase)).first() is not None:
+        if sesion.exec(select(Mision)).first() is None:
+            titulos_iniciales = [titulo for titulo, _, _ in ACTIVIDADES_INICIALES]
+            actividades_iniciales = sesion.exec(
+                select(Actividad).where(Actividad.titulo.in_(titulos_iniciales))
+            ).all()
+            if actividades_iniciales:
+                mision = Mision(
+                    nombre=proyecto.CURSO,
+                    historia=(
+                        "Completa las actividades de lógica y programación "
+                        "para ganar tu insignia."
+                    ),
+                )
+                sesion.add(mision)
+                sesion.flush()
+                for actividad in actividades_iniciales:
+                    actividad.mision_id = mision.id
+                    sesion.add(actividad)
+                sesion.commit()
         return
 
     clase = Clase(nombre="Clase de Lógica y programación", codigo="LOGICA")
     sesion.add(clase)
+    sesion.flush()
+
+    mision = Mision(
+        nombre=proyecto.CURSO,
+        historia=(
+            "Completa las actividades de lógica y programación para ganar tu insignia."
+        ),
+    )
+    sesion.add(mision)
     sesion.flush()
 
     for alias, avatar in [
@@ -126,6 +155,7 @@ def cargar_datos_iniciales(sesion: Session) -> None:
                 titulo=titulo,
                 descripcion=descripcion,
                 orden=orden,
+                mision_id=mision.id,
                 preguntas=[
                     Pregunta(
                         enunciado=enunciado,
