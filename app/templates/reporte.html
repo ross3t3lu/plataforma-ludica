@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block titulo %}Reporte de progreso{% endblock %}
+
+{% block contenido %}
+<main class="contenedor contenedor-ancho">
+  <header>
+    <div class="logo" aria-hidden="true">★</div>
+    <h1>Reporte de progreso</h1>
+    <p class="subtitulo">Sesión iniciada como {{ docente.usuario }}.</p>
+    <form action="/docente/salir" method="post">
+      <button class="boton boton-salir" type="submit">Salir</button>
+    </form>
+  </header>
+
+  <section class="tarjeta">
+    <form class="buscador" action="/docente/reporte" method="get" role="search">
+      <label class="campo" for="alias">
+        Buscar por alias
+        <input id="alias" name="alias" value="{{ alias }}" placeholder="Por ejemplo: tort">
+      </label>
+      <button class="boton boton-principal" type="submit">Buscar</button>
+      {% if alias %}
+      <a class="boton" href="/docente/reporte">Ver todos</a>
+      {% endif %}
+    </form>
+
+    {% if filas %}
+    <div class="tabla-contenedor">
+      <table class="tabla-reporte">
+        <thead>
+          <tr>
+            <th scope="col">Avatar</th>
+            <th scope="col">Alias</th>
+            <th scope="col">Intentos</th>
+            <th scope="col">Actividades completadas</th>
+            <th scope="col">Tiempo de juego (min)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for fila in filas %}
+          <tr>
+            <td>
+              <img class="avatar-juego" src="/static/avatares/{{ fila.avatar }}.svg"
+                   alt="Avatar {{ fila.avatar }}">
+            </td>
+            <td>{{ fila.alias }}</td>
+            <td>{{ fila.intentos }}</td>
+            <td>{{ fila.actividades_completadas }}</td>
+            <td>{{ "%.1f"|format(fila.tiempo_juego_segundos / 60) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p>No hay niños que coincidan con la búsqueda.</p>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}
